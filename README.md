@@ -24,10 +24,11 @@ API 默认监听 `127.0.0.1:19341`。接口文档在 `/api/docs`，机器可读�
 2. `GET /api/spec` 查看 CSV 列、参数和结果口径。`GET /api/datasets` 查找演示台账，或用 `POST /api/datasets` 提交带 `name`、`csv` 的 JSON。
 3. `POST /api/runs` 提交 `dataset_id`、`label` 和可选的 `settings`。响应包含运行 ID 及最终状态。`GET /api/runs/{id}` 返回业务指标、表格或失败原因。
 4. 负责人调用 `POST /api/runs/{id}/review`，提交 `decision`（`approved` 或 `rejected`）和 `note`。批准后可通过 `GET /api/runs/{id}/export/{table_key}` 下载业务表。表名和字段从运行结果取得。
+5. 复核通过后，`POST /api/switch-plans` 提交 `run_id`、`material_total`（辅料总量）和 `alternatives`（按缝位号给出备选布边）编制改料清单。`POST /api/switch-plans/{id}/draws` 按清单版本领料，`POST /api/switch-plans/{id}/inventory` 登记盘点后的新总量并扣减已领重排。口径见 [BUSINESS.md](BUSINESS.md)。
 
 ## 代码与配置
 
-- `backend/src/domain` 实现数据规范、模拟样本和业务算法。
+- `backend/src/domain` 实现数据规范、模拟样本、业务算法和换布边改料优化。
 - `backend/src/services` 与 `backend/src/models` 实现台账、计算、用户权限和复核记录。
 - `backend/src/routes`、`schemas` 和 `controllers` 提供 FastAPI 接口与输入输出约束。
 - `backend/migrations` 和 `backend/scripts` 提供 SQLite 初始化和可重复执行的演示数据装载。
